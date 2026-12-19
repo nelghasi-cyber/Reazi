@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ماجراجویی اراد کوچولو | بازی ریاضی کلاس اول</title>
+<style>
+:root{--ink:#24324a;--blue:#477be8;--gold:#ffbf47;--green:#28a879;--pink:#ff7c9c;--bg:#f4f7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf2ff,#fff6e8);font-family:Tahoma,Arial,sans-serif;color:var(--ink);min-height:100vh}
+main{max-width:760px;margin:auto;padding:18px}
+header{background:linear-gradient(120deg,#477be8,#8059d9);color:white;border-radius:24px;padding:24px 18px;text-align:center;box-shadow:0 10px 24px #4d69b533}
+h1{font-size:clamp(25px,6vw,38px);margin:8px 0}header p{margin:8px 0 0;line-height:1.9}
+.panel{background:white;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 8px 24px #31456b12}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold}
+.pill{background:#edf3ff;border-radius:30px;padding:9px 14px}
+.progress{height:12px;background:#e8edf7;border-radius:20px;overflow:hidden;margin:16px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#28a879,#9cdb67);transition:.3s}
+.level{font-size:14px;color:#64748b;font-weight:bold}
+h2{margin:8px 0 14px;font-size:23px}
+.story{font-size:17px;line-height:2;text-align:center;background:#fff8e9;border-radius:16px;padding:12px}
+.question{font-size:23px;font-weight:bold;text-align:center;line-height:1.8;margin:18px 0}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:15px;padding:14px 10px;font-weight:bold;transition:.15s}
+.choice{background:#edf3ff;color:#263957;border:2px solid transparent;font-size:20px;min-height:62px}
+.choice:hover{border-color:var(--blue);transform:translateY(-2px)}
+.choice:disabled{cursor:default;opacity:.85}
+.primary{background:var(--blue);color:white;width:100%;font-size:18px;margin-top:14px}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.feedback{text-align:center;font-size:18px;font-weight:bold;min-height:32px;margin-top:14px}
+.good{color:#16845d}.bad{color:#c45a36}
+.hidden{display:none!important}
+.footer{text-align:center;color:#718096;font-size:13px;padding:10px}
+.trophy{font-size:65px;text-align:center}
+@media(max-width:440px){main{padding:12px}.panel{padding:16px}.choices{gap:7px}.choice{font-size:17px;padding:12px 5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div style="font-size:48px">🧒🏻🌟</div>
+  <h1>ماجراجویی اراد کوچولو</h1>
+  <p>یک بازی شاد برای یادگیری ریاضی کلاس اول<br>سه مرحله؛ پر از ستاره و جایزه!</p>
+</header>
+<section class="panel" id="start">
+  <h2 style="text-align:center">آماده‌ای قهرمان ریاضی؟ 🎒</h2>
+  <p style="text-align:center;line-height:2">به اراد کوچولو کمک کن از سرزمین اعداد، جنگل جمع و تفریق و شهر شکل‌ها عبور کند. به هر پاسخ درست یک ستاره می‌گیری!</p>
+  <button class="primary" onclick="begin()">شروع بازی 🚀</button>
+</section>
+<section class="panel hidden" id="game">
+  <div class="stats"><span class="pill" id="levelName">مرحله ۱</span><span class="pill">⭐ امتیاز: <b id="score">۰</b></span><span class="pill" id="count">سؤال ۱ از ۳</span></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="level" id="levelSubtitle"></div>
+  <div class="story" id="story"></div>
+  <div class="question" id="question"></div>
+  <div class="choices" id="choices"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+  <button class="primary" id="next" disabled onclick="nextQuestion()">سؤال بعدی ←</button>
+</section>
+<section class="panel hidden" id="finish">
+  <div class="trophy">🏆</div>
+  <h2 style="text-align:center">آفرین قهرمان ریاضی!</h2>
+  <p id="result" style="text-align:center;font-size:19px;line-height:2"></p>
+  <p style="text-align:center">اراد کوچولو هر سه مرحله را پشت سر گذاشت! 🎉</p>
+  <button class="primary" onclick="restart()">بازی دوباره 🔄</button>
+</section>
+<div class="footer">طراحی آموزشی برای دانش‌آموزان پایه اول ابتدایی</div>
+</main>
+<script>
+const fa=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const levels=[
+ {name:'مرحله اول: سرزمین اعداد 🔢',subtitle:'عددها را بشناس و مسیر را پیدا کن!',story:'اراد وارد سرزمین اعداد شده است. جواب درست را انتخاب کن تا دروازه باز شود.',qs:[
+  {q:'عدد بعد از ۵ کدام است؟',a:['۴','۶','۸'],c:1},
+  {q:'کدام عدد از همه بزرگ‌تر است؟',a:['۳','۷','۲'],c:1},
+  {q:'جای خالی را پر کن: ۱، ۲، ۳، ؟',a:['۵','۴','۶'],c:1}
+ ]},
+ {name:'مرحله دوم: جنگل جمع و تفریق 🍎',subtitle:'با جمع و تفریق از پل جنگل عبور کن!',story:'اراد در جنگل چند سیب پیدا کرده است. با حساب کردن به او کمک کن.',qs:[
+  {q:'۳ سیب داری و ۲ سیب دیگر می‌گیری. چند سیب داری؟',a:['۴','۵','۶'],c:1},
+  {q:'۵ پرنده روی شاخه‌اند؛ ۲ تا پرواز می‌کنند. چندتا می‌ماند؟',a:['۲','۳','۴'],c:1},
+  {q:'۴ + ۳ چند می‌شود؟',a:['۶','۷','۸'],c:1}
+ ]},
+ {name:'مرحله سوم: شهر شکل‌ها 🔺',subtitle:'شکل‌های هندسی را پیدا کن!',story:'اراد به شهر شکل‌ها رسیده است. شکل درست را انتخاب کن تا مدال قهرمانی را بگیرد.',qs:[
+  {q:'کدام شکل سه ضلع دارد؟',a:['دایره','مثلث','مربع'],c:1},
+  {q:'کدام شکل چهار ضلع مساوی دارد؟',a:['مربع','دایره','مثلث'],c:0},
+  {q:'توپ بیشتر شبیه کدام شکل است؟',a:['مستطیل','مثلث','کره'],c:2}
+ ]}
+];
+let li=0,qi=0,score=0,answered=false;
+function begin(){document.getElementById('start').classList.add('hidden');document.getElementById('game').classList.remove('hidden');render()}
+function render(){
+ const L=levels[li],Q=L.qs[qi];answered=false;
+ document.getElementById('levelName').textContent=L.name;
+ document.getElementById('score').textContent=fa(score);
+ document.getElementById('count').textContent=`سؤال ${fa(qi+1)} از ۳`;
+ document.getElementById('bar').style.width=`${((li*3+qi)/9)*100}%`;
+ document.getElementById('levelSubtitle').textContent=L.subtitle;
+ document.getElementById('story').textContent=L.story;
+ document.getElementById('question').textContent=Q.q;
+ document.getElementById('feedback').textContent='';
+ document.getElementById('feedback').className='feedback';
+ document.getElementById('next').disabled=true;
+ document.getElementById('next').textContent=(li===2&&qi===2)?'دیدن نتیجه 🏆':'سؤال بعدی ←';
+ const c=document.getElementById('choices');c.innerHTML='';
+ Q.a.forEach((v,i)=>{const b=document.createElement('button');b.className='choice';b.textContent=v;b.onclick=()=>answer(i);c.appendChild(b)});
+}
+function answer(i){
+ if(answered)return;answered=true;
+ const Q=levels[li].qs[qi],fb=document.getElementById('feedback');
+ [...document.querySelectorAll('.choice')].forEach((b,j)=>{b.disabled=true;if(j===Q.c)b.style.background='#d9f7e9';else if(j===i)b.style.background='#ffe4df'});
+ if(i===Q.c){score++;fb.textContent='آفرین! پاسخ درست است ⭐';fb.classList.add('good')}
+ else{fb.textContent='تلاش خوبی بود! پاسخ درست: '+Q.a[Q.c];fb.classList.add('bad')}
+ document.getElementById('score').textContent=fa(score);
+ document.getElementById('next').disabled=false;
+}
+function nextQuestion(){
+ if(!answered)return;
+ if(qi<2)qi++;
+ else if(li<2){li++;qi=0}
+ else{document.getElementById('game').classList.add('hidden');document.getElementById('finish').classList.remove('hidden');document.getElementById('bar').style.width='100%';document.getElementById('result').textContent=`امتیاز تو ${fa(score)} از ۹ ستاره است.`;return}
+ render();
+}
+function restart(){li=0;qi=0;score=0;document.getElementById('finish').classList.add('hidden');document.getElementById('game').classList.remove('hidden');render()}
+</script>
+</body>
+</html>
